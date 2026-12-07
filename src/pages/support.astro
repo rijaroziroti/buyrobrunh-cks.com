@@ -1,0 +1,52 @@
+---
+import '../styles/support-section.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { resolvePageSeo } from '../config/seo';
+import { getPageSeoEntry } from '../config/pageSeo';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactSupportSection from '../components/ContactSupportSection.astro';
+import SupportTrustSection from '../components/SupportTrustSection.astro';
+import { breadcrumbSchema, organizationSchema, webPageSchema } from '../utils/schema';
+const seo = resolvePageSeo('/support/');
+const supportSeo = getPageSeoEntry('/support/');
+const supportH1 = supportSeo?.h1 ?? 'ROB RUN support';
+---
+
+<BaseLayout
+  title={seo.title}
+  description={seo.description}
+  jsonLd={[
+    organizationSchema(),
+    webPageSchema({
+      name: supportH1,
+      description: seo.description,
+      url: '/support/',
+    }),
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Support', path: '/support/' },
+    ]),
+  ]}
+>
+  <div class="mx-auto max-w-6xl px-5 pt-8 md:pt-10">
+    <Breadcrumbs
+      items={[
+        { name: 'Home', path: '/' },
+        { name: 'Support', path: '/support/' },
+      ]}
+    />
+  </div>
+  <ContactSupportSection titleId="support-page-title" title={supportH1}>
+    <p slot="lede" class="support-section__lede-links section-header__subtitle">
+      Self-serve answers first—
+      <a href="/faq/" class="text-primary font-medium hover:underline">FAQ</a>,{' '}
+      <a href="/products/robrun-hacks/" class="text-primary font-medium hover:underline">Rob Run hacks</a>{' '}
+      product pages,{' '}
+      <a href="/reviews/" class="text-primary font-medium hover:underline">buyer reviews</a>{' '}
+      and the{' '}
+      <a href="/blog/buy-guide/" class="text-primary font-medium hover:underline">buy guide</a>{' '}
+      cover loader, HWID Spoofer, roulette modules and checkout questions.
+    </p>
+  </ContactSupportSection>
+  <SupportTrustSection />
+</BaseLayout>

@@ -1,0 +1,241 @@
+---
+import '../styles/reviews.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { resolvePageSeo, canonicalUrl } from '../config/seo';
+import { getPageSeoEntry } from '../config/pageSeo';
+import { breadcrumbSchema, collectionPageSchema } from '../utils/schema';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/icons/Icon.astro';
+import PageHeading from '../components/PageHeading.astro';
+
+import { reviews, getReviewStats, getRatingBreakdown, getReviewProductFilters } from '../data/reviews';
+
+const seo = resolvePageSeo('/reviews/');
+const seoEntry = getPageSeoEntry('/reviews/');
+const pageTitle = seoEntry?.h1 ?? 'Rob Run hacks | buyer reviews';
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Reviews', path: '/reviews/' },
+];
+const stats = getReviewStats();
+const breakdown = getRatingBreakdown();
+const products = getReviewProductFilters();
+
+function starState(average: number, index: number): 'full' | 'half' | 'empty' {
+  const v = average - index;
+  if (v >= 0.875) return 'full';
+  if (v >= 0.25) return 'half';
+  return 'empty';
+}
+
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+const reviewListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Rob Run Hacks customer reviews',
+  numberOfItems: reviews.length,
+  itemListElement: reviews.map((r, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    item: {
+      '@type': 'Review',
+      author: { '@type': 'Person', name: r.name },
+      datePublished: new Date(r.date).toISOString().slice(0, 10),
+      reviewBody: r.body,
+      name: r.title,
+      reviewRating: {
+        '@type': 'Rating',
+        ratingValue: String(r.rating),
+        bestRating: '5',
+        worstRating: '1',
+      },
+      itemReviewed: {
+        '@type': 'Product',
+        name: r.product,
+        url: canonicalUrl(r.productHref),
+      },
+      ...(r.verified
+        ? {
+            reviewAspect: 'Verified buyer review',
+          }
+        : {}),
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title={seo.title}
+  description={seo.description}
+  jsonLd={[
+    collectionPageSchema({
+      name: pageTitle,
+      description: seo.description,
+      url: '/reviews/',
+    }),
+    breadcrumbSchema(breadcrumbs),
+    reviewListSchema,
+  ]}
+>
+  <div class="reviews-page" data-reviews-page>
+    <section class="reviews-hero">
+      <div class="mx-auto max-w-6xl px-5 pt-8 md:pt-10">
+        <Breadcrumbs items={breadcrumbs} />
+
+        <header class="reviews-hero__head mt-4 md:mt-6">
+          <PageHeading title={pageTitle} id="reviews-page-title" variant="page" class="reviews-page-heading" />
+          <p class="reviews-hero__rating-line">
+            <strong>{stats.average}</strong><span>/5 from {stats.count} reviews</span>
+          </p>
+          <p class="reviews-hero__lede">
+            Short notes from people after checkout: Elite, Spoofer, UGC, Skin Changer, Cloud DMA. Mixed scores included.
+          </p>
+        </header>
+
+        <div class="reviews-hero__summary" aria-label="Aggregate rating summary">
+          <div class="reviews-score__main">
+            <p class="reviews-score__value" aria-hidden="true">
+              {stats.average}
+            </p>
+            <div class="reviews-score__stars" aria-label={`${stats.average} out of 5 stars`}>
+              {
+                Array.from({ length: 5 }).map((_, i) => (
+                  <span
+                    class:list={[
+                      'reviews-star',
+                      starState(stats.average, i) === 'full' && 'is-full',
+                      starState(stats.average, i) === 'half' && 'is-half',
+                      starState(stats.average, i) === 'empty' && 'is-empty',
+                    ]}
+                    aria-hidden="true"
+                  >
+                    ★
+                  </span>
+                ))
+              }
+            </div>
+            <p class="reviews-score__verified">{stats.verified} verified reviews</p>
+          </div>
+
+          <div class="reviews-score__bars">
+            {
+              breakdown.map((row) => (
+                <div class="reviews-score__bar">
+                  <span class="reviews-score__bar-label">{row.stars}</span>
+                  <div class="reviews-score__bar-track">
+                    <div class="reviews-score__bar-fill" style={`width: ${row.pct}%`} />
+                  </div>
+                  <span class="reviews-score__bar-count">{row.count}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="reviews-filters" role="group" aria-label="Filter reviews by product">
+          <button type="button" class="reviews-filter is-active" data-review-filter="all" aria-pressed="true">
+            All
+          </button>
+          {
+            products.map((product) => (
+              <button
+                type="button"
+                class="reviews-filter"
+                data-review-filter={product}
+                aria-pressed="false"
+              >
+                {product}
+              </button>
+            ))
+          }
+        </div>
+        <div class="reviews-star-filters reviews-star-filters--compact">
+          <p class="reviews-star-filters__label" id="reviews-star-filter-label">Filter by star rating</p>
+          <p class="reviews-star-filters__hint">Tap a star to show only that rating. Tap again to clear.</p>
+          <div
+            class="reviews-star-filters__row reviews-star-filters__row--interactive"
+            role="group"
+            aria-labelledby="reviews-star-filter-label"
+          >
+            {
+              [1, 2, 3, 4, 5].map((stars) => (
+                <button
+                  type="button"
+                  class="reviews-star-filter"
+                  data-review-star={stars}
+                  aria-label={`Show ${stars}-star reviews only`}
+                  aria-pressed="false"
+                >
+                  <span class="reviews-star-filter__glyph" aria-hidden="true">★</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+        <p class="reviews-filter-status" data-reviews-filter-status aria-live="polite" />
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-5 pb-16 md:pb-20" aria-labelledby="reviews-list-title">
+      <h2 id="reviews-list-title" class="sr-only">Customer review list</h2>
+
+      <ul class="reviews-grid">
+        {
+          reviews.map((review) => (
+            <li
+              class="review-card"
+              data-review-card
+              data-review-product={review.product}
+              data-review-rating={review.rating}
+            >
+              <header class="review-card__head">
+                <div class="review-card__identity">
+                  <span class="reviews-avatar" aria-hidden="true">{initials(review.name)}</span>
+                  <div class="min-w-0">
+                    <p class="review-card__name">{review.name}</p>
+                    <p class="review-card__meta">
+                      <span>@{review.handle}</span>
+                      <span aria-hidden="true"> · </span>
+                      <time datetime={review.date}>{review.date}</time>
+                    </p>
+                  </div>
+                </div>
+                <div class="review-card__stars" aria-label={`${review.rating} out of 5 stars`}>
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <span class:list={[i < review.rating ? '' : 'is-empty']} aria-hidden="true">
+                      ★
+                    </span>
+                  ))}
+                </div>
+              </header>
+
+              <div class="review-card__badges">
+                <a class="reviews-pill reviews-pill--product" href={review.productHref}>
+                  {review.product}
+                </a>
+                {
+                  review.verified ? (
+                    <span class="reviews-pill reviews-pill--verified">
+                      <Icon name="shieldCheck" size={12} class="icon-app--primary" aria-hidden="true" />
+                      Verified
+                    </span>
+                  ) : null
+                }
+              </div>
+
+              <p class="review-card__body">{review.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="reviews-empty" data-reviews-empty>No reviews match these filters.</p>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,67 @@
+{
+  "market": "global_english",
+  "updated": "2026-12-04",
+  "game_note": "ROB RUN (2025) PC — Roblox enforcement + Roblox enforcement. ROB RUN branding = this game, not 2026 Roblox MW.",
+  "p1": [
+    {
+      "keyword": "Steam cheats",
+      "url": "/products/robrun-hacks/lite/",
+      "intent": "commercial"
+    },
+    {
+      "keyword": "robrun 2d radar",
+      "url": "/products/robrun-hacks/lite/",
+      "intent": "commercial"
+    },
+    {
+      "keyword": "robrun ranked esp",
+      "url": "/blog/robrun-esp-explained/",
+      "intent": "informational"
+    },
+    {
+      "keyword": "robrun triggerbot settings",
+      "url": "/blog/script/",
+      "intent": "informational"
+    },
+    {
+      "keyword": "robrun dma cheats",
+      "url": "/products/robrun-hacks/cloud-dma/",
+      "intent": "commercial"
+    },
+    {
+      "keyword": "robrun dma vs external",
+      "url": "/products/robrun-hacks/cloud-dma/",
+      "intent": "commercial",
+      "note": "Indexed product page; partner checkout on CTA"
+    },
+    {
+      "keyword": "Roblox enforcement robrun cheats",
+      "url": "/status/",
+      "intent": "informational"
+    },
+    {
+      "keyword": "vac robrun",
+      "url": "/faq/",
+      "intent": "informational"
+    },
+    {
+      "keyword": "cheap robrun cheats",
+      "url": "/products/robrun-hacks/",
+      "intent": "commercial"
+    }
+  ],
+  "p2": [
+    "aimbot vs esp vs wallhack",
+    "robrun cheats",
+    "robrun wallhack chams",
+    "external robrun cheat",
+    "closet cheat robrun"
+  ],
+  "gsc_checklist": [
+    "Add property https://buyrobrunhacks.com",
+    "Submit sitemap-index.xml",
+    "After 14 days, export top 50 queries",
+    "Compare queries to docs/seo-inventory.csv h1 column",
+    "Log mismatches in keyword-p1-tracker.md or a sheet"
+  ]
+}
